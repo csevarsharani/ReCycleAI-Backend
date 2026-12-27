@@ -42,9 +42,14 @@ def _server_path(value: str | Path) -> Path:
 APP_ENV = os.getenv("APP_ENV", "development")
 APP_HOST = os.getenv("APP_HOST", "127.0.0.1")
 APP_PORT = int(os.getenv("APP_PORT", "8000"))
-CLIENT_ORIGINS = _json_origins(os.getenv("CLIENT_ORIGINS", '["http://localhost:5173"]'))
+CLIENT_ORIGINS = _json_origins(os.getenv("CLIENT_ORIGINS", ""))
 if not CLIENT_ORIGINS:
-    CLIENT_ORIGINS = _csv(os.getenv("CORS_ORIGINS", "http://localhost:5173"))
+    CLIENT_ORIGINS = _csv(os.getenv("CORS_ORIGINS", ""))
+CLIENT_ORIGINS.extend([
+    "http://localhost:5173",
+    "https://re-cycle-ai-frontend.vercel.app",
+])
+CLIENT_ORIGINS = list(dict.fromkeys(CLIENT_ORIGINS))
 if "*" in CLIENT_ORIGINS:
     raise ValueError("Wildcard CORS origins are not allowed with credentials")
 
