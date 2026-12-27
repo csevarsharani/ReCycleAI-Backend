@@ -1,144 +1,270 @@
-# ReCycleAI backend
+# ReCycleAI – AI Waste Classification Backend
 
-FastAPI backend for secure image validation, MobileNetV2 waste classification,
-category-based recycling guidance, optional Gemini explanations, and MongoDB history.
+The ReCycleAI backend is a Python-based REST API built with FastAPI. It powers the AI waste classification platform by processing uploaded images, predicting waste categories using a MobileNetV2 deep learning model, and providing recycling recommendations.
 
-## Install and run
+## 🌐 Deployment
+
+- **Live Backend:** https://recycleai-backend-1.onrender.com
+- **Interactive API Documentation:** https://recycleai-backend-1.onrender.com/docs
+- **Frontend Application:** https://re-cycle-ai-frontend.vercel.app/
+
+## ✨ Features
+
+- AI-powered waste image classification.
+- Seven supported waste categories.
+- MobileNetV2 transfer learning architecture.
+- Image validation and preprocessing.
+- Category-specific recycling recommendations.
+- Environmental impact information.
+- AI-powered recycling assistant using Google Gemini.
+- MongoDB-based analysis history.
+- RESTful API architecture.
+- Interactive Swagger API documentation.
+
+## 🧠 Machine Learning Model
+
+The backend uses MobileNetV2 with transfer learning for image classification.
+
+| Parameter | Details |
+|---|---|
+| Architecture | MobileNetV2 |
+| Framework | TensorFlow / Keras |
+| Input Shape | 224 × 224 × 3 |
+| Output Classes | 7 |
+| Test Accuracy | Approximately 90.46% |
+
+### Supported Waste Categories
+
+1. Plastic
+2. Paper
+3. Cardboard
+4. Glass
+5. Metal
+6. Organic
+7. Trash
+
+The model predicts the dominant waste category in an uploaded image. It does not currently perform multi-object detection.
+
+## 🛠️ Technology Stack
+
+- **Language:** Python
+- **API Framework:** FastAPI
+- **Machine Learning:** TensorFlow, Keras
+- **Model Architecture:** MobileNetV2
+- **Database:** MongoDB Atlas
+- **AI Integration:** Google Gemini API
+- **Image Processing:** Pillow, NumPy
+- **Server:** Uvicorn
+- **Deployment:** Render
+
+## 🏗️ Backend Architecture
+
+```text
+Client Request
+     |
+     v
+FastAPI Application
+     |
+     v
+API Router
+     |
+     +----> Health Endpoint
+     |
+     +----> Image Analysis Endpoint
+     |          |
+     |          v
+     |      Image Validation
+     |          |
+     |          v
+     |      Preprocessing
+     |          |
+     |          v
+     |      MobileNetV2 Model
+     |          |
+     |          v
+     |      Prediction Result
+     |          |
+     |          v
+     |      Recycling Guidance
+     |
+     +----> Analysis History
+     |
+     +----> Gemini AI Assistant
+     |
+     v
+MongoDB Atlas
+```
+
+## 📂 Project Structure
+
+```text
+server/
+|
+|-- app/
+|   |-- api/
+|   |   |-- endpoints/
+|   |   |   |-- health.py
+|   |   |   |-- analyze.py
+|   |   |   |-- history.py
+|   |   |   |-- assistant.py
+|   |   |-- router.py
+|   |
+|   |-- core/
+|   |-- services/
+|   |-- ml/
+|   |-- db/
+|   |
+|   |-- main.py
+|
+|-- models/
+|   |-- waste_classifier.keras
+|
+|-- scripts/
+|-- requirements.txt
+|-- .env.example
+|-- .python-version
+```
+
+*Note: Folder names and files may vary slightly with the current implementation.*
+
+## 🔌 API Endpoints
+
+Base URL:
+
+```text
+https://recycleai-backend-1.onrender.com
+```
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Check backend health |
+| GET | `/api/v1/model/status` | Check ML model status |
+| POST | `/api/v1/analyze` | Classify uploaded waste image |
+| POST | `/api/v1/assistant` | Ask recycling-related questions |
+
+### Image Analysis
+
+**Endpoint:**
+
+```http
+POST /api/v1/analyze
+```
+
+Content type:
+
+```text
+multipart/form-data
+```
+
+Request field:
+
+```text
+image
+```
+
+The endpoint validates the uploaded image, preprocesses it, runs model inference, and returns the classification result with recycling information.
+
+### API Documentation
+
+Explore and test all available endpoints through Swagger UI:
+
+https://recycleai-backend-1.onrender.com/docs
+
+## 🚀 Run Backend Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/csevarsharani/ReCycleAI-Backend.git
+```
+
+### 2. Navigate to backend
+
+```bash
+cd ReCycleAI-Backend
+```
+
+### 3. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 4. Activate the environment
 
 Windows PowerShell:
 
 ```powershell
-cd server
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+.\.venv\Scripts\Activate.ps1
+```
+
+### 5. Install dependencies
+
+```bash
 pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The backend does not start with a fake model. If `models/waste_classifier.keras`
-and `models/class_labels.json` are absent, `/api/v1/analyze` returns `503` with a
-clear model-not-ready response.
+### 6. Configure environment variables
 
-## Configuration
+Create a `.env` file using `.env.example` as a reference.
 
-Copy `.env.example` to `.env`. `CLIENT_ORIGINS` is a JSON array of explicit origins.
-Do not use a wildcard with credentials.
+Configure the required values for:
 
-- `MONGO_URI`: MongoDB Atlas or local MongoDB connection string.
-- `DATABASE_NAME`: database name; defaults to `recycleai`.
-- `GEMINI_API_KEY`: optional; the assistant falls back safely when absent.
-- `GEMINI_MODEL`: Gemini model name.
-- `MODEL_PATH`: trained Keras model path.
-- `CLASS_LABELS_PATH`: JSON array in output-index order.
-- `MAX_UPLOAD_SIZE_MB`: maximum upload size.
-- `MODEL_INPUT_SIZE`: classifier input size.
+- MongoDB connection
+- Gemini API key
+- Allowed frontend origins
 
-MongoDB is accessed lazily. The application can start without MongoDB, but history
-operations return `503` and the health endpoint reports database availability.
+Never commit real API keys or database credentials.
 
-## API
+### 7. Start the API server
 
-All routes use `/api/v1`.
-
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/health` | Server, database, and model status |
-| GET | `/model/status` | Model files, supported categories, input size |
-| POST | `/analyze` | Multipart `image`; validates and classifies |
-| GET | `/history?page=1&limit=20&category=plastic&search=name` | Paginated history |
-| GET | `/history/{id}` | Get one record |
-| DELETE | `/history/{id}` | Delete one record |
-| POST | `/assistant` | Gemini explanation or safe fallback |
-
-`POST /assistant` body:
-
-```json
-{
-  "category": "plastic",
-  "question": "How should I prepare this item?",
-  "context": {
-    "prediction": {"category": "plastic", "confidence": 0.96},
-    "recycling": {}
-  }
-}
+```bash
+python -m uvicorn app.main:app --reload
 ```
 
-Errors use:
-
-```json
-{"success": false, "error": {"code": 503, "message": "..."}}
-```
-
-## Dataset and CPU training
-
-Use a license-compatible waste dataset that contains all seven required classes.
-For example, obtain a dataset from Kaggle or another public source, verify its
-license and data provenance, and confirm that its labels can be mapped to:
-`plastic`, `paper`, `cardboard`, `glass`, `metal`, `organic`, `trash`.
-Do not download unknown or copyrighted data without checking permission.
-
-Organize images:
+Open:
 
 ```text
-dataset/
-  train/
-    plastic/
-    paper/
-    cardboard/
-    glass/
-    metal/
-    organic/
-    trash/
-  validation/
-    plastic/
-    paper/
-    cardboard/
-    glass/
-    metal/
-    organic/
-    trash/
+http://127.0.0.1:8000/docs
 ```
 
-The training script uses ImageNet-pretrained MobileNetV2 as a frozen feature
-extractor, adds a seven-class softmax head, uses categorical cross-entropy,
-early stopping, and best-model checkpointing. CPU execution is supported.
+## 📊 Model Performance
 
-```powershell
-python scripts/train.py --dataset dataset --batch-size 32 --epochs 20
-```
+The trained model achieved approximately 90.46% test accuracy on the prepared dataset.
 
-The script writes `models/waste_classifier.keras` and
-`models/class_labels.json`. The labels file must remain in the exact category
-order shown above.
+Actual predictions may vary depending on image quality, lighting, background, and real-world waste variations.
 
-Evaluate a validation/test dataset:
+## 🔐 Security & Reliability
 
-```powershell
-python scripts/evaluate.py --dataset dataset/validation --output evaluation
-```
+- Environment-based configuration.
+- Image input validation.
+- CORS configuration.
+- Separation of API routes and service logic.
+- Database connectivity checks.
+- Dedicated model-loading and inference components.
 
-Evaluation writes `classification_report.json` and `confusion_matrix.json`.
-The script reports test metrics only; it does not mark mocked results as real
-model evaluation.
+## 🔮 Future Improvements
 
-## Test image classification
+- Real-time multi-object waste detection.
+- Improved robustness on real-world images.
+- Expanded waste categories.
+- Advanced analytics and environmental reporting.
+- Optimized model inference and response time.
 
-After training, start the API and send a JPG, PNG, or WEBP image:
+## 👩‍💻 Developer
 
-```powershell
-curl.exe -F "image=@C:\path\to\item.jpg" http://127.0.0.1:8000/api/v1/analyze
-```
+**Varsha Rani**
 
-The confidence is the actual model softmax output. ImageNet pretrained weights
-are never used as waste-category predictions.
+Computer Science Engineering | Full Stack Developer
 
-## Tests
+- GitHub: https://github.com/csevarsharani
 
-```powershell
-pytest -q
-```
+## 🔗 Related Repository
 
-Tests mock model and Gemini services and do not require credentials or a trained
-model.
+**Frontend:** https://github.com/csevarsharani/ReCycleAI-Frontend
+
+**Live Application:** https://re-cycle-ai-frontend.vercel.app/
+
+---
+
+*ReCycleAI – Using Artificial Intelligence to make waste classification and recycling smarter.*
