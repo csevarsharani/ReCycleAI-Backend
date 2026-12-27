@@ -1,9 +1,12 @@
 import json
+import logging
 import threading
 from pathlib import Path
 
 from app.core.config import CLASS_LABELS_PATH, MODEL_PATH
 from app.ml.labels import SUPPORTED_CATEGORIES
+
+logger = logging.getLogger(__name__)
 
 _model = None
 _labels = None
@@ -35,17 +38,22 @@ def load_model() -> tuple[object, list[str]]:
     with _lock:
         if _model is not None and _labels is not None:
             return _model, _labels
+        _model = None
+        _labels = None
         if not MODEL_PATH.is_file():
             raise ModelNotReadyError(f"Trained model is unavailable: {MODEL_PATH.name}")
         try:
             from tensorflow.keras.models import load_model as keras_load_model
 
-            _model = keras_load_model(MODEL_PATH)
-            _labels = _load_labels(CLASS_LABELS_PATH)
+            loaded_model = keras_load_model(MODEL_PATH)
+            loaded_labels = _load_labels(CLASS_LABELS_PATH)
         except ModelNotReadyError:
             raise
         except Exception as exc:
+            logger.exception("Failed to load the trained model.")
             raise ModelNotReadyError("The trained model could not be loaded.") from exc
+        _model = loaded_model
+        _labels = loaded_labels
         return _model, _labels
 
 
