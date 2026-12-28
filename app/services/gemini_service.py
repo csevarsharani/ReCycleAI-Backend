@@ -1,4 +1,9 @@
+import logging
+
 from app.core.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TIMEOUT_SECONDS
+
+logger = logging.getLogger(__name__)
+
 
 
 def _fallback(category: str, question: str) -> dict:
@@ -51,5 +56,7 @@ def explain(
         if not text:
             return _fallback(category, question)
         return {"success": True, "fallback": False, "answer": text}
+   
     except Exception:
+        logger.exception("Gemini API request failed")
         return _fallback(category, question)
