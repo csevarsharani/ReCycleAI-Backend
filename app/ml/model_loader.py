@@ -49,7 +49,7 @@ def load_model() -> tuple[object, list[str]]:
             loaded_labels = _load_labels(CLASS_LABELS_PATH)
         except ModelNotReadyError:
             raise
-        except Exception as exc:Cannot reach the analysis server. You can enable demo preview to inspect the interface.
+        except Exception as exc:
             logger.exception("Failed to load the trained model.")
             raise ModelNotReadyError("The trained model could not be loaded.") from exc
         _model = loaded_model
