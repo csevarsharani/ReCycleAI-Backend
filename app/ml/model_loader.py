@@ -1,3 +1,7 @@
+import tensorflow as tf
+import keras
+import h5py
+import numpy as np
 import json
 import logging
 import threading
@@ -44,6 +48,14 @@ def load_model() -> tuple[object, list[str]]:
             raise ModelNotReadyError(f"Trained model is unavailable: {MODEL_PATH.name}")
         try:
             from tensorflow.keras.models import load_model as keras_load_model
+            
+            logger.info(
+    "Runtime versions | TensorFlow=%s | Keras=%s | h5py=%s | NumPy=%s",
+    tf.__version__,
+    keras.__version__,
+    h5py.__version__,
+    np.__version__,
+)
 
             loaded_model = keras_load_model(MODEL_PATH)
             loaded_labels = _load_labels(CLASS_LABELS_PATH)
