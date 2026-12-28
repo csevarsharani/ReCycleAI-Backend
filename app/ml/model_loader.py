@@ -49,13 +49,15 @@ def load_model() -> tuple[object, list[str]]:
         try:
             from tensorflow.keras.models import load_model as keras_load_model
             
-            logger.info(
-    "Runtime versions | TensorFlow=%s | Keras=%s | h5py=%s | NumPy=%s",
-    tf.__version__,
-    keras.__version__,
-    h5py.__version__,
-    np.__version__,
-)
+            print(
+                f"RUNTIME VERSIONS | TensorFlow={tf.__version__} "
+                f"| Keras={keras.__version__} "
+                f"| h5py={h5py.__version__} "
+                f"| NumPy={np.__version__}",
+                flush=True,
+            )
+
+            loaded_model = keras_load_model(MODEL_PATH)
 
             loaded_model = keras_load_model(MODEL_PATH)
             loaded_labels = _load_labels(CLASS_LABELS_PATH)
